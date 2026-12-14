@@ -10,6 +10,7 @@
   .sea { width:63%; right:-2.5%; bottom:-15px; }
   .intro { height:155px; }
   .intro p { font-size:1rem; max-width:395px; }
+  .intro p span { display:block; }
   .benefit { gap:11px; }
   .benefit p { font-size:.875rem; }
   .input-wrap input { font-size:1.05rem; letter-spacing:.02em; }
@@ -48,8 +49,7 @@
   .intro { height:121px; }
   .intro h1 { font-size:clamp(1.46rem,5.8vw,1.9rem); }
   .intro p { font-size:.907rem; max-width:54%; margin-top:6px; line-height:1.55; }
-  .intro p span { display:block; }
-  .sea { width:71%; bottom:-5px; right:0; }
+  .sea { width:71%; bottom:-5px; right:0; mask-image:linear-gradient(90deg,transparent 18%,black 43%); }
   .mobile-switch { display:flex; background:#dceaf9; margin:6px 0 14px; position:relative; }
   .mobile-switch button { flex:1; min-height:41px; font-size:1rem; color:#456484; }
   #mobileReceive[aria-pressed="true"] { color:var(--teal); }
@@ -79,7 +79,7 @@
   .intro { height:110px; }
   .intro p { font-size:.875rem; max-width:57%; }
   .intro>div { padding-bottom:2px; }
-  .sea { width:81%; right:-3.5%; bottom:1px; clip-path:inset(0 0 0 40%); mask-image:linear-gradient(90deg,transparent 40%,black 56%); }
+  .sea { width:81%; right:max(-3.5%,-12px); bottom:1px; clip-path:inset(0 0 0 40%); mask-image:linear-gradient(90deg,transparent 40%,black 56%); }
   .brand span { display:none; }
   #historyBtn { gap:5px; }
   nav { gap:12px; }
@@ -109,7 +109,7 @@
   #helpBtn span { display:none; }
   #helpBtn::after { content:"说明"; }
   .intro h1 { font-size:1.34rem; }
-  .intro p { font-size:.83rem; }
+  .intro p { font-size:.83rem; max-width:61%; }
   .intro { height:103px; }
   .options { gap:4px; }
   .options i:not(.select i) { display:none; }

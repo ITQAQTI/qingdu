@@ -56,10 +56,10 @@ nav a::before { content:""; position:absolute; left:0; height:20px; width:1px; b
 nav a svg { width:21px; height:21px; }
 nav > *:hover { color:var(--blue); }
 .intro { height:173px; position:relative; display:flex; align-items:center; isolation:isolate; }
-.intro>div { z-index:1; padding-bottom:8px; }
+.intro>div { z-index:1; width:100%; padding-bottom:8px; }
 h1 { font-size:clamp(2rem,3vw,2.68rem); letter-spacing:-.04em; font-weight:730; line-height:1.35; }
 .intro p { font-size:1.0625rem; color:#465f7c; margin-top:12px; }
-.sea { position:absolute; right:-6.5%; bottom:-36px; width:65%; max-width:none; z-index:-1; pointer-events:none; }
+.sea { position:absolute; right:max(-6.5%,-46px); bottom:-36px; width:65%; max-width:none; z-index:-1; pointer-events:none; }
 .desk { display:grid; position:relative; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); gap:24px; align-items:stretch; }
 .panel {
   padding:30px 32px; min-width:0; border-radius:22px;
