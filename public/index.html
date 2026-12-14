@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f2f8ff">
+  <meta name="description" content="轻渡提供跨设备文件和文字快传。在浏览器加密，扫码或输入一次性取件码接收。无需注册，无需同一网络。">
+  <title>轻渡 · 文件与文字快传</title>
+  <link rel="icon" href="/boat.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/main.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body data-view="send">
+  <header class="wrap nav">
+    <div class="brand"><img src="/boat.svg" alt="" width="44" height="42"><strong>轻渡</strong><span>Qingdu</span></div>
+    <nav aria-label="工具">
+      <button id="historyBtn" hidden><i data-icon="history"></i>发件记录</button>
+      <button id="helpBtn"><i data-icon="info"></i><span>使用说明</span></button>
+      <a href="https://github.com/ITQAQTI/qingdu" rel="noreferrer noopener" target="_blank" aria-label="GitHub 项目源码"><i data-icon="git"></i><span>GitHub</span></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div><h1 id="title">跨设备传文件和文字</h1><p>无需登录，不限同一 Wi-Fi。<span>扫码或输入取件码即可接收。</span></p></div>
+      <img src="/sea.svg" class="sea" alt="">
+    </section>
+    <div class="mobile-switch" role="group" aria-label="传输方向">
+      <button id="mobileSend" aria-pressed="true"><i data-icon="upload"></i>发送</button>
+      <button id="mobileReceive" aria-pressed="false"><i data-icon="download"></i>接收</button>
+    </div>
+    <noscript>请开启 JavaScript 后使用浏览器加密和传输功能。</noscript>
+    <div class="desk">
+      <section class="panel sender" aria-label="发送">
+        <div id="compose">
+          <div class="panel-top">
+            <h2><i data-icon="upload"></i>发送</h2>
+            <div class="kind" role="group" aria-label="内容类型">
+              <button id="modeFile" aria-pressed="true"><i data-icon="folder"></i>文件</button>
+              <button id="modeText" aria-pressed="false"><i data-icon="text"></i>文字</button>
+            </div>
+          </div>
+          <div id="fileMode">
+            <input type="file" id="chooser" multiple hidden>
+            <button class="drop" id="drop">
+              <img src="/folder.svg" width="146" height="106" alt="">
+              <strong><span>选择文件</span><span class="drag-text"> 或拖放到这里</span></strong>
+              <span class="light">最多 10 个文件，合计不超过 50 MB</span>
+              <span class="paste-tip">也可直接粘贴截图</span>
+            </button>
+            <section id="selection" class="selection" hidden>
+              <div class="mini-bar"><b id="fileInfo"></b><button id="clearFiles" class="muted-link">清空</button></div>
+              <ul id="fileList" class="files"></ul>
+              <button class="add-more" id="moreFiles"><i data-icon="plus"></i>添加文件</button>
+            </section>
+            <div id="noteWrap" class="note" hidden>
+              <label for="note">附带留言</label>
+              <textarea id="note" rows="3" maxlength="20000" placeholder="写点什么，和文件一起发送…" spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="text-field" id="textMode" hidden>
+            <textarea id="message" maxlength="20000" placeholder="在这里输入或粘贴文字、链接、笔记…" aria-label="要发送的文字" spellcheck="false"></textarea>
+            <div class="text-footer"><button class="muted-link" id="pasteText"><i data-icon="paste"></i>粘贴文字</button><span id="chars">0 / 20,000</span></div>
+          </div>
+          <div class="options">
+            <label class="expires"><i data-icon="time"></i>有效期
+              <span class="select"><select id="ttl" aria-label="取件码有效期">
+                <option value="600">10 分钟</option><option value="1800">30 分钟</option><option value="3600">1 小时</option>
+              </select><i data-icon="down"></i></span>
+            </label>
+            <button id="noteBtn" class="muted-link" aria-expanded="false"><i data-icon="plus"></i><span>添加留言</span></button>
+            <button id="clearText" class="muted-link" hidden>清空文字</button>
+          </div>
+          <p class="problem" role="alert" id="sendError" hidden></p>
+          <button class="action blue" id="sendBtn"><i data-icon="send"></i>生成取件码</button>
+        </div>
+        <div id="sending" hidden></div>
+        <section id="sent" hidden>
+          <div class="panel-top"><h2><i data-icon="check"></i>已发送</h2><button class="muted-link" id="again"><i data-icon="plus"></i>再发一份</button></div>
+          <div id="waiting">
+            <div class="qr-wrap">
+              <canvas id="qrCanvas" width="300" height="300" aria-label="在另一台设备上扫码取件"></canvas>
+              <div class="qr-aside">
+                <p>用另一台设备扫码接收</p>
+                <button class="muted-link" id="saveQr"><i data-icon="qr"></i>保存二维码</button>
+                <span class="clock"><i data-icon="time"></i><span id="clock"></span></span>
+              </div>
+            </div>
+            <div class="code-box">
+              <div><p>一次性取件码</p><strong id="shareCode"></strong></div>
+              <button class="copy-code" id="copyCode" aria-label="复制取件码"><i data-icon="copy"></i><span>复制</span></button>
+            </div>
+            <div class="share-actions">
+              <button class="action blue" id="copyLink"><i data-icon="link"></i>复制取件链接</button>
+              <button class="action outline" id="share" hidden><i data-icon="share"></i>分享</button>
+            </div>
+            <div class="live-line"><span id="liveStatus" role="status">等待对方接收</span><button id="revoke" class="danger">撤回</button></div>
+            <p class="hint">持码人均可领取，请只分享给接收人。保留本页才能撤回。</p>
+          </div>
+          <div id="ended" class="end-note" hidden>
+            <i data-icon="shield"></i><h3 id="endHeading"></h3><p id="endBody"></p>
+          </div>
+        </section>
+      </section>
+      <section class="panel receiver" aria-label="接收">
+        <div id="pickup">
+          <div class="panel-top"><h2><i data-icon="download"></i>接收</h2><span class="ticket"><i data-icon="qr"></i>一次性取件</span></div>
+          <form id="pickForm" autocomplete="off">
+            <label for="code" id="codeLabel">输入取件码或粘贴分享链接</label>
+            <div class="input-wrap">
+              <input id="code" type="text" autocomplete="off" autocapitalize="characters" maxlength="200" spellcheck="false" placeholder="输入 12 位取件码" aria-describedby="receiveError">
+              <button type="button" class="paste" id="pasteCode"><i data-icon="paste"></i>粘贴</button>
+            </div>
+            <p class="problem" id="receiveError" role="alert" hidden></p>
+            <button class="action teal" id="getBtn" type="submit"><i data-icon="inbox"></i>接收内容</button>
+          </form>
+          <div class="tear"></div>
+          <div class="benefit"><span><i data-icon="lock"></i></span><div><h3>浏览器端加密</h3><p>文件、文件名和文字在发送前加密。</p></div></div>
+          <div class="benefit"><span><i data-icon="time"></i></span><div><h3>取件后失效</h3><p>接收成功后，取件码和链接即失效。</p></div></div>
+        </div>
+        <div id="receiving" hidden></div>
+        <section id="received" hidden>
+          <div class="panel-top"><h2><i data-icon="check"></i>已接收</h2><button class="muted-link" id="done">完成</button></div>
+          <p class="receive-note" id="receiveNote"></p>
+          <div id="resultText" class="result-text" hidden>
+            <div class="mini-bar"><b>文字内容</b><button class="muted-link" id="copyText"><i data-icon="copy"></i>复制文字</button></div>
+            <pre id="receivedText" tabindex="0"></pre>
+          </div>
+          <ul id="receivedFiles" class="files"></ul>
+          <button class="action teal" id="saveAll"><i data-icon="download"></i><span>保存文件</span></button>
+          <p class="hint" id="saveHint">仅打开来自可信发送者的文件。</p>
+        </section>
+      </section>
+    </div>
+    <footer><span>轻渡 Qingdu</span><span>请勿分享敏感信息或不受信任的文件。</span></footer>
+  </main>
+  <template id="progressTemplate">
+    <div class="progress-block">
+      <img src="/boat.svg" alt="" width="63" height="63">
+      <h3 role="status"></h3>
+      <progress max="100"></progress>
+      <p class="progress-label"></p>
+      <button class="muted-link">取消传输</button>
+    </div>
+  </template>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <div class="panel-top"><h2 id="helpTitle">如何用轻渡传文件</h2><button class="icon-btn" data-close aria-label="关闭说明"><i data-icon="cross"></i></button></div>
+    <ol class="steps">
+      <li><b>选择文件或文字</b><p>电脑支持拖入文件、粘贴截图。文字最多 20,000 个字符。选择有效期后生成取件码。</p></li>
+      <li><b>在另一台设备打开</b><p>用系统相机扫二维码，或在轻渡输入取件码。向电脑发送时，也可以直接粘贴取件链接。</p></li>
+      <li><b>点击接收并保存</b><p>接收成功后请把文件保存到设备，文字可直接复制。关闭页面会丢失尚未保存的内容。</p></li>
+    </ol>
+    <details><summary>需要两台设备同时在线吗？</summary><p>不用。生成取件码后可以关掉发送页面。取件码仍然有效，但关闭或刷新后你将无法查看发件记录或撤回。</p></details>
+    <details><summary>内容会在哪里保存？</summary><p>浏览器先加密，再把密文传到临时存储。服务器能看到大小和时间等信息。领取或撤回后停止访问并请求删除，过期密文在后续访问时分批清理。请勿用于存放高度敏感信息。</p></details>
+    <details><summary>取件码被别人看到怎么办？</summary><p>取件码、链接和二维码都包含解密所需的信息，请立即撤回未领取的内容。撤回无法删除对方已经取得的数据。</p></details>
+    <details><summary>接收中断怎么办？</summary><p>过期之前可以重试。如果提示有设备在接收，请等最多 2 分钟后再试。请在系统浏览器中打开，并允许文件下载。</p></details>
+    <a class="muted-link" href="/third-party.txt" rel="noopener noreferrer" target="_blank">第三方软件许可</a>
+  </dialog>
+  <dialog id="history" aria-labelledby="historyTitle">
+    <div class="panel-top"><h2 id="historyTitle">本页发件记录</h2><button class="icon-btn" data-close aria-label="关闭记录"><i data-icon="cross"></i></button></div>
+    <p class="hint">仅在当前页面保留。刷新或关闭后无法查看和撤回。</p>
+    <ul id="past"></ul>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+    <form method="dialog" class="share-actions"><button class="action outline" value="no">取消</button><button class="action blue" value="yes" id="confirmYes">确认</button></form>
+  </dialog>
+  <dialog id="manual" aria-labelledby="manualTitle">
+    <div class="panel-top"><h2 id="manualTitle">请手动复制</h2><button class="icon-btn" aria-label="关闭" data-close><i data-icon="cross"></i></button></div>
+    <textarea id="manualText" aria-label="待复制内容" readonly rows="5"></textarea>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
