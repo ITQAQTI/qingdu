@@ -1,0 +1,24 @@
+{
+  "name": "qingdu",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cross-device file and text drop with browser encryption and one-time pickup.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "packageManager": "npm@11.20.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/local.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
