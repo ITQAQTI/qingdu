@@ -161,3 +161,87 @@ test('a receiving device cannot derive owner privileges', async t => {
   const result = await receive({ code })
   assert.equal(result.text, '临时内容')
 })
+
+test('an interrupted receive releases the lease and keeps the original bundle intact', async t => {
+  const { sql, objects } = lab(t)
+  const source = randomBytes(CHUNK + 35)
+  const { code } = await send({ files: [new File([source], 'data.bin')], text: '', ttl: 600 })
+  const stop = new AbortController()
+  await assert.rejects(receive({
+    code,
+    signal: stop.signal,
+    progress: () => stop.abort(),
+  }), err => err.name === 'AbortError')
+  const unlocked = () => sql.prepare('SELECT claim FROM parcels').get().claim === null
+  for (let i = 0; i < 40 && !unlocked(); i++) await new Promise(resolve => setTimeout(resolve, 10))
+  assert.equal(unlocked(), true)
+  assert.equal(objects.size, 2)
+  const result = await receive({ code })
+  assert.equal(result.confirmed, true)
+  assert.deepEqual(Buffer.from(await result.files[0].data.arrayBuffer()), source)
+})
+
+test('a missing server acknowledgment does not discard an already verified local copy', async t => {
+  const { objects } = lab(t)
+  const { code, auth } = await shipText('work in progress')
+  const originalFetch = globalThis.fetch
+  t.mock.method(globalThis, 'fetch', (path, init) => path === '/api/received'
+    ? Response.json({ error: 'unavailable' }, { status: 404 })
+    : originalFetch(path, init))
+  const result = await receive({ code })
+  assert.equal(result.confirmed, false)
+  assert.equal(result.text, 'work in progress')
+  assert.equal(objects.size, 1)
+  await withdraw(auth)
+})
+
+test('a lost upload response retries the same ciphertext without storing a duplicate', async t => {
+  const { objects } = lab(t)
+  const originalFetch = globalThis.fetch
+  const attempts = []
+  t.mock.method(globalThis, 'fetch', async (path, init) => {
+    const response = await originalFetch(path, init)
+    if (path === '/api/upload') {
+      attempts.push(Buffer.from(init.body))
+      if (attempts.length === 1) throw new TypeError('synthetic interruption')
+    }
+    return response
+  })
+  const { code } = await shipText()
+  assert.equal(attempts.length, 2)
+  assert.deepEqual(attempts[0], attempts[1])
+  assert.equal(objects.size, 1)
+  assert.equal((await receive({ code })).confirmed, true)
+})
+
+test('revocation stops further reads under a live claim, even when object deletion fails', async t => {
+  const { env, call, objects, flush } = lab(t)
+  const { auth } = await shipText()
+  const device = { locator: auth.locator, proof: proof() }
+  assert.equal((await call('claim', device)).status, 200)
+  const erase = env.BUCKET.delete
+  env.BUCKET.delete = async () => { throw new Error('unavailable storage') }
+  assert.equal((await withdraw(auth)).phase, 'revoked')
+  await flush()
+  assert.equal(objects.size, 1)
+  assert.equal((await call('read', device, { index: 0 })).status, 404)
+  assert.equal((await call('received', device)).status, 404)
+  env.BUCKET.delete = erase
+  await sweep(env, Date.now())
+  assert.equal(objects.size, 0)
+})
+
+test('unfinished uploads count towards the reservation ceiling until they are cleared', async t => {
+  const { call, flush, sql } = lab(t)
+  const params = { ttl: 3600, bytes: WIRE_LIMIT }
+  const create = () => ({ locator: proof(), proof: proof() })
+  const keys = Array.from({ length: 16 }, create)
+  for (const key of keys.slice(0, 15)) assert.equal((await call('start', key, params)).status, 201)
+  const rejected = await call('start', keys[15], params)
+  assert.equal(rejected.status, 503)
+  assert.equal((await rejected.json()).error, 'capacity')
+  await withdraw(keys[0])
+  await flush()
+  assert.equal((await call('start', keys[15], params)).status, 201)
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM parcels WHERE dirty = 1').get().n, 15)
+})
